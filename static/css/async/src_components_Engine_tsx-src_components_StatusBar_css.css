@@ -1,0 +1,612 @@
+/* ═══ StatusBar — Bottom Strip ═══ */
+
+.ev-statusbar {
+  height: var(--statusbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--bg-void);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  z-index: 100;
+}
+
+.ev-statusbar__left,
+.ev-statusbar__right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ev-statusbar__item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ev-statusbar__item--dim { color: var(--text-muted); }
+
+.ev-statusbar__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--eve-orange);
+  box-shadow: 0 0 4px var(--eve-orange);
+}
+
+/* Network toggle button */
+.ev-statusbar__net-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 1px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.ev-statusbar__net-toggle:hover {
+  border-color: rgba(232,106,16,0.2);
+  color: var(--eve-orange-light);
+  background: rgba(232,106,16,0.04);
+}
+.ev-statusbar__swap {
+  font-size: 10px;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+.ev-statusbar__net-toggle:hover .ev-statusbar__swap {
+  opacity: 1;
+}
+
+.ev-statusbar__ind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+.ev-statusbar__ind--building {
+  color: var(--eve-orange-light);
+  background: rgba(232,106,16,0.08);
+}
+.ev-statusbar__ind--success {
+  color: var(--accent-green);
+  background: rgba(38,222,129,0.08);
+}
+.ev-statusbar__ind--error {
+  color: var(--accent-red);
+  background: rgba(255,71,87,0.08);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ENGINE — Cyberpunk HUD Component
+   ═══════════════════════════════════════════════════════════════ */
+
+.engine {
+  --engine-size: 380px;
+  --core-size: calc(var(--engine-size) * 0.28);
+  --slot-orbit: calc(var(--engine-size) * 0.36);
+  --o: #E86A10;
+  --ol: #FF8C38;
+  position: relative;
+  width: var(--engine-size);
+  height: var(--engine-size);
+  flex-shrink: 0;
+  transition: filter 0.4s;
+}
+
+/* ══ Converge Particles (Hover gather effect) ══ */
+.engine__converge-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.engine__converge-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cvg-size, 3px);
+  height: var(--cvg-size, 3px);
+  margin: calc(var(--cvg-size, 3px) / -2);
+  border-radius: 50%;
+  background: var(--ol);
+  opacity: 0;
+  box-shadow: 0 0 8px var(--o), 0 0 16px rgba(232,106,16,0.2);
+  transform:
+    rotate(var(--cvg-angle))
+    translateX(calc(var(--engine-size) * 0.6 * var(--cvg-dist)))
+    rotate(calc(-1 * var(--cvg-angle)));
+  transition: opacity 0.3s;
+}
+
+/* Show + animate converge dots on idle hover, armed, and forging */
+.engine--idle:hover .engine__converge-dot,
+.engine--armed .engine__converge-dot,
+.engine--forging .engine__converge-dot {
+  opacity: var(--cvg-bright, 0.6);
+  animation: converge var(--cvg-dur, 1s) ease-in var(--cvg-delay, 0s) infinite;
+}
+
+@keyframes converge {
+  0% {
+    opacity: 0;
+    transform:
+      rotate(var(--cvg-angle))
+      translateX(calc(var(--engine-size) * 0.6 * var(--cvg-dist)))
+      rotate(calc(-1 * var(--cvg-angle)))
+      scale(1.2);
+  }
+  20% { opacity: var(--cvg-bright, 0.7); }
+  80% { opacity: var(--cvg-bright, 0.5); }
+  100% {
+    opacity: 0;
+    transform:
+      rotate(var(--cvg-angle))
+      translateX(calc(var(--engine-size) * 0.04))
+      rotate(calc(-1 * var(--cvg-angle)))
+      scale(0.15);
+  }
+}
+
+/* ── Ambient Glow ── */
+.engine__ambient {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  transition: all 0.8s;
+  pointer-events: none;
+}
+
+/* IDLE default — warm orange glow (matches previous hover level) */
+.engine--idle .engine__ambient {
+  background: radial-gradient(circle, rgba(255,140,56,0.32) 0%, rgba(232,106,16,0.12) 40%, transparent 65%);
+}
+/* IDLE hover — dramatic surge */
+.engine--idle:hover .engine__ambient {
+  background: radial-gradient(circle, rgba(255,160,70,0.5) 0%, rgba(255,140,56,0.2) 35%, rgba(232,106,16,0.06) 55%, transparent 70%);
+}
+.engine--armed .engine__ambient {
+  background: radial-gradient(circle, rgba(255,160,70,0.45) 0%, rgba(255,140,56,0.18) 35%, rgba(232,106,16,0.05) 55%, transparent 70%);
+}
+.engine--forging .engine__ambient {
+  background: radial-gradient(circle, rgba(255,200,100,0.25) 0%, rgba(232,106,16,0.1) 40%, transparent 65%);
+  animation: ambient-throb 0.4s ease-in-out infinite alternate;
+}
+.engine--done .engine__ambient {
+  background: radial-gradient(circle, rgba(255,160,50,0.22) 0%, rgba(232,106,16,0.08) 40%, transparent 65%);
+}
+.engine--error .engine__ambient {
+  background: radial-gradient(circle, rgba(255,71,87,0.16) 0%, transparent 60%);
+}
+
+/* ── Outer Metallic Ring ── */
+.engine__ring--outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--metal-dark);
+  background: transparent;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.08),
+    inset 0 -2px 0 rgba(0,0,0,0.4),
+    0 0 30px rgba(0,0,0,0.4);
+  transition: border-color 0.6s, box-shadow 0.6s;
+}
+
+/* Tick marks (36 marks, every 10°) */
+.engine__ticks {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  transition: background 0.4s;
+  -webkit-mask: radial-gradient(transparent calc(50% - 7px), #000 calc(50% - 6px), #000 calc(50% + 1px), transparent calc(50% + 2px));
+  mask: radial-gradient(transparent calc(50% - 7px), #000 calc(50% - 6px), #000 calc(50% + 1px), transparent calc(50% + 2px));
+}
+
+/* IDLE default — ticks + ring (matches previous hover intensity) */
+.engine--idle .engine__ring--outer {
+  border-color: rgba(255,140,56,0.7);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.1),
+    0 0 50px rgba(255,140,56,0.28),
+    0 0 100px rgba(232,106,16,0.1);
+}
+.engine--idle .engine__ticks {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255,140,56,0.5) 0deg 1.2deg,
+    transparent 1.2deg 10deg
+  );
+}
+
+/* IDLE hover — dramatic surge */
+.engine--idle:hover .engine__ring--outer {
+  border-color: rgba(255,170,80,0.9);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.15),
+    0 0 80px rgba(255,160,70,0.45),
+    0 0 160px rgba(255,140,56,0.18),
+    0 0 240px rgba(232,106,16,0.06);
+}
+.engine--idle:hover .engine__ticks {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255,170,80,0.7) 0deg 1.2deg,
+    transparent 1.2deg 10deg
+  );
+}
+
+.engine--armed .engine__ring--outer,
+.engine--forging .engine__ring--outer {
+  border-color: rgba(255,140,56,0.7);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.1),
+    0 0 50px rgba(255,140,56,0.28),
+    0 0 100px rgba(232,106,16,0.1);
+}
+.engine--armed .engine__ticks,
+.engine--forging .engine__ticks {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255,140,56,0.5) 0deg 1.2deg,
+    transparent 1.2deg 10deg
+  );
+}
+.engine--done .engine__ring--outer {
+  border-color: rgba(255,160,50,0.55);
+  box-shadow: 0 0 40px rgba(232,106,16,0.25), 0 0 80px rgba(232,106,16,0.1);
+}
+.engine--error .engine__ring--outer {
+  border-color: rgba(255,71,87,0.5);
+  animation: error-flash 0.4s ease-in-out infinite alternate;
+}
+
+/* ── Middle Orbit Ring (rotating) ── */
+.engine__ring--mid {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255,140,56,0.35);
+  animation: spin 10s linear infinite;
+  transition: border-color 0.6s;
+}
+.engine--armed .engine__ring--mid {
+  border-color: rgba(255,140,56,0.45);
+  animation-duration: 5s;
+}
+.engine--forging .engine__ring--mid {
+  border-color: rgba(255,200,100,0.5);
+  animation-duration: 0.8s;
+}
+
+/* Orbital dots */
+.engine__orbit-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px;
+  border-radius: 50%;
+  background: var(--ol);
+  box-shadow: 0 0 8px var(--o), 0 0 14px rgba(232,106,16,0.25);
+  animation: orbit var(--orb-dur, 6s) linear infinite;
+  animation-delay: var(--orb-delay, 0s);
+}
+.engine--forging .engine__orbit-dot {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  box-shadow: 0 0 10px var(--ol), 0 0 20px rgba(255,200,100,0.4);
+}
+
+/* ── Inner Ring (counter-rotate) ── */
+.engine__ring--inner {
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  border: 1px solid rgba(255,140,56,0.22);
+  animation: spin-rev 16s linear infinite;
+  transition: border-color 0.6s;
+}
+.engine--armed .engine__ring--inner {
+  border-color: rgba(255,140,56,0.28);
+  animation-duration: 8s;
+}
+.engine--forging .engine__ring--inner {
+  border-color: rgba(255,200,100,0.3);
+  animation-duration: 1.5s;
+}
+
+/* Chip slots (rotating container) */
+.engine__slots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: spin 50s linear infinite;
+}
+.engine--armed .engine__slots { animation-duration: 30s; }
+.engine--forging .engine__slots { animation-duration: 4s; }
+.engine--done .engine__slots,
+.engine--error .engine__slots { animation-duration: 50s; }
+
+.engine__slot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border-radius: 50%;
+  transform: rotate(var(--slot-angle)) translateX(var(--slot-orbit)) rotate(calc(-1 * var(--slot-angle)));
+  border: 1.5px dashed rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.01);
+  transition: all 0.5s var(--ease-out-expo);
+}
+
+.engine__slot--filled {
+  border: 1.5px solid rgba(255,255,255,0.15);
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255,255,255,0.35) 0%, transparent 50%),
+    radial-gradient(circle, var(--chip-color) 0%, transparent 100%);
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  box-shadow:
+    inset 0 1px 3px rgba(255,255,255,0.25),
+    inset 0 -1px 3px rgba(0,0,0,0.3),
+    0 0 10px var(--chip-color),
+    0 0 24px color-mix(in srgb, var(--chip-color) 50%, transparent);
+  animation: slot-in 0.6s var(--ease-out-expo) both, gem-glow 2.5s ease-in-out infinite;
+}
+
+.engine__slot-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: var(--chip-color);
+  filter: blur(12px);
+  opacity: 0.3;
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+/* ── Victory Burst Layer (done state) ── */
+.engine__burst-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.engine__burst-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--ol);
+  box-shadow: 0 0 8px var(--o), 0 0 18px rgba(255,160,50,0.4);
+  animation: burst var(--burst-dur, 1s) ease-out var(--burst-delay, 0s) both;
+}
+
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--burst-angle)) translateX(0) scale(1.2);
+  }
+  70% { opacity: 0.8; }
+  100% {
+    opacity: 0;
+    transform:
+      rotate(var(--burst-angle))
+      translateX(calc(var(--engine-size) * var(--burst-dist)))
+      scale(0.2);
+  }
+}
+
+/* ── Drift Particles ── */
+.engine__drift {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--dc);
+  box-shadow: 0 0 6px var(--dc);
+  transform: rotate(var(--da)) translateX(var(--slot-orbit));
+  animation: drift var(--ddur, 2s) ease-out infinite;
+  animation-delay: var(--dd, 0s);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Core ── */
+.engine__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--core-size);
+  height: var(--core-size);
+  margin: calc(var(--core-size) / -2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.engine__core-pulse {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  animation: breathe 3s ease-in-out infinite;
+  transition: background 0.6s;
+}
+
+/* IDLE default — core warm glow (brighter) */
+.engine--idle .engine__core-pulse {
+  background: radial-gradient(circle, rgba(255,140,56,0.28) 0%, rgba(232,106,16,0.1) 50%, transparent 70%);
+}
+.engine--armed .engine__core-pulse {
+  background: radial-gradient(circle, rgba(255,140,56,0.35) 0%, rgba(232,106,16,0.14) 50%, transparent 70%);
+  animation-duration: 1.6s;
+}
+.engine--forging .engine__core-pulse {
+  background: radial-gradient(circle, rgba(255,220,150,0.4) 0%, rgba(232,106,16,0.15) 50%, transparent 70%);
+  animation-duration: 0.3s;
+}
+.engine--done .engine__core-pulse {
+  background: radial-gradient(circle, rgba(255,160,50,0.35) 0%, rgba(232,106,16,0.12) 50%, transparent 70%);
+  animation-duration: 2s;
+}
+.engine--error .engine__core-pulse {
+  background: radial-gradient(circle, rgba(255,71,87,0.28) 0%, transparent 65%);
+  animation: error-flash 0.4s ease-in-out infinite alternate;
+}
+
+.engine__core-inner {
+  position: relative;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #171B28 0%, #0C0E14 100%);
+  border: 1px solid rgba(232,106,16,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.04);
+  transition: border-color 0.6s;
+}
+.engine--armed .engine__core-inner { border-color: rgba(255,140,56,0.5); }
+.engine--done .engine__core-inner  { border-color: rgba(255,160,50,0.5); }
+.engine--error .engine__core-inner { border-color: rgba(255,71,87,0.4); }
+
+/* IDLE default — label glows orange (brighter) */
+.engine__core-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: calc(var(--engine-size) * 0.032);
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #FFB06B;
+  text-shadow: 0 0 12px rgba(255,140,56,0.6);
+  text-transform: uppercase;
+  transition: color 0.6s, text-shadow 0.6s;
+  -webkit-user-select: none;
+          user-select: none;
+}
+.engine--idle:hover .engine__core-label {
+  color: #FFCFA0;
+  text-shadow: 0 0 20px rgba(255,170,80,0.8), 0 0 40px rgba(255,140,56,0.3);
+}
+.engine--armed .engine__core-label {
+  color: #FFB06B;
+  text-shadow: 0 0 16px rgba(255,140,56,0.7);
+}
+.engine--forging .engine__core-label {
+  color: #FFF5E6;
+  text-shadow: 0 0 20px rgba(255,200,100,0.7);
+}
+.engine--done .engine__core-label {
+  color: #FFB06B;
+  text-shadow: 0 0 18px rgba(255,160,50,0.7), 0 0 40px rgba(232,106,16,0.3);
+}
+.engine--error .engine__core-label {
+  color: #FF4757;
+  animation: error-flash 0.4s ease-in-out infinite alternate;
+}
+
+/* ── Scanner Beam ── */
+.engine__scanner {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.engine__scanner::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50%;
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent 0%, rgba(232,106,16,0.35) 40%, rgba(232,106,16,0.7) 80%, transparent 100%);
+  animation: spin 4s linear infinite;
+}
+.engine--forging .engine__scanner::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,200,100,0.5) 40%, rgba(255,200,100,0.9) 80%, transparent 100%);
+  animation-duration: 0.6s;
+}
+
+/* ═══ KEYFRAMES ═══ */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes spin-rev {
+  to { transform: rotate(-360deg); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(0.92); opacity: 0.5; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(calc(var(--engine-size) * 0.35)) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(calc(var(--engine-size) * 0.35)) rotate(-360deg); }
+}
+@keyframes drift {
+  0%   { opacity: 0.8; transform: rotate(var(--da)) translateX(var(--slot-orbit)) translate(0,0) scale(1); }
+  100% { opacity: 0;   transform: rotate(var(--da)) translateX(var(--slot-orbit)) translate(var(--dx),var(--dy)) scale(0.15); }
+}
+@keyframes slot-in {
+  0%   { transform: rotate(var(--slot-angle)) translateX(calc(var(--slot-orbit) + 60px)) rotate(calc(-1 * var(--slot-angle))) scale(0.3); opacity: 0; }
+  100% { transform: rotate(var(--slot-angle)) translateX(var(--slot-orbit)) rotate(calc(-1 * var(--slot-angle))) scale(1); opacity: 1; }
+}
+@keyframes chip-flicker {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.7; }
+}
+@keyframes gem-glow {
+  0%, 100% { opacity: 1; box-shadow: inset 0 1px 3px rgba(255,255,255,0.25), inset 0 -1px 3px rgba(0,0,0,0.3), 0 0 10px var(--chip-color), 0 0 24px color-mix(in srgb, var(--chip-color) 50%, transparent); }
+  50%      { opacity: 0.85; box-shadow: inset 0 1px 3px rgba(255,255,255,0.15), inset 0 -1px 3px rgba(0,0,0,0.2), 0 0 14px var(--chip-color), 0 0 32px color-mix(in srgb, var(--chip-color) 60%, transparent); }
+}
+@keyframes ambient-throb {
+  from { opacity: 0.7; transform: scale(0.98); }
+  to   { opacity: 1;   transform: scale(1.02); }
+}
+@keyframes error-flash {
+  from { opacity: 0.4; }
+  to   { opacity: 1; }
+}
+
+/* ═══ Reduced Motion ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .engine__ring--mid,
+  .engine__ring--inner,
+  .engine__orbit-dot,
+  .engine__scanner::before,
+  .engine__core-pulse,
+  .engine__slot-glow,
+  .engine__drift,
+  .engine__converge-dot,
+  .engine__burst-dot,
+  .engine__slots { animation: none !important; }
+}
+
+
+/*# sourceMappingURL=src_components_Engine_tsx-src_components_StatusBar_css.css.map*/

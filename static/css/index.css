@@ -1,0 +1,150 @@
+@import url(https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap);
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — EVE Frontier Industrial Orange Theme
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── EVE Frontier Core Palette ── */
+  --eve-orange:       #E86A10;
+  --eve-orange-light: #FF8C38;
+  --eve-orange-deep:  #C45A0E;
+  --eve-orange-dim:   #A04A0A;
+  --eve-amber:        #FFB347;
+
+  /* ── Backgrounds (deep space) ── */
+  --bg-void:       #08090C;
+  --bg-primary:    #0C0E14;
+  --bg-secondary:  #12151E;
+  --bg-card:       rgba(18, 21, 30, 0.75);
+  --bg-card-hover: rgba(18, 21, 30, 0.92);
+  --bg-surface:    #1A1D2A;
+  --bg-inset:      #0A0C12;
+  --bg-elevated:   #222639;
+
+  /* ── Metal Tones ── */
+  --metal-light:   #8A8E96;
+  --metal-mid:     #5C5F68;
+  --metal-dark:    #3E4148;
+  --metal-shadow:  #2C2E34;
+
+  /* ── Accents (primary = EVE orange) ── */
+  --accent-cyan:   #E86A10;     /* Primary accent (orange) — kept name for compat */
+  --accent-orange: #E86A10;
+  --accent-red:    #FF4757;
+  --accent-purple: #A55EEA;
+  --accent-blue:   #4493f8;
+  --accent-green:  #26DE81;
+  --accent-yellow: #FFC312;
+
+  /* ── Text ── */
+  --text-primary:   #E8ECF4;
+  --text-secondary: #7B8299;
+  --text-muted:     #4A4F63;
+
+  /* ── Borders & Glows ── */
+  --border-color:  rgba(232, 106, 16, 0.12);
+  --border-dim:    #1A1E2C;
+  --glow-cyan:     0 0 12px rgba(232, 106, 16, 0.25);
+  --glow-cyan-lg:  0 0 24px rgba(232, 106, 16, 0.20), 0 0 48px rgba(232, 106, 16, 0.08);
+  --glow-orange:   0 0 12px rgba(232, 106, 16, 0.30);
+  --glow-red:      0 0 12px rgba(255, 71, 87, 0.30);
+  --glow-purple:   0 0 12px rgba(165, 94, 234, 0.25);
+
+  /* ── Typography ── */
+  --font-ui:   'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Menlo', monospace;
+  --font-display: 'Orbitron', var(--font-ui);
+
+  /* ── Sizing ── */
+  --navbar-h: 52px;
+  --statusbar-h: 26px;
+  --sidebar-w: 240px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+
+  /* ── Transitions ── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══ BASE RESET ═══ */
+body {
+  margin: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  /* Subtle star field */
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.12) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 65%, rgba(255,255,255,0.08) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,0.1) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 85% 80%, rgba(232, 106, 16, 0.15) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 90%, rgba(255,255,255,0.06) 0%, transparent 100%);
+  background-attachment: fixed;
+}
+
+#root {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* ═══ KEYFRAME ANIMATIONS ═══ */
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes shimmer-sweep {
+  0%, 100% { background-position: 200% 0; }
+  50%      { background-position: -200% 0; }
+}
+
+/* ═══ UTILITY CLASSES ═══ */
+
+.text-glow-orange {
+  text-shadow: 0 0 8px rgba(232, 106, 16, 0.5), 0 0 16px rgba(232, 106, 16, 0.2);
+}
+
+.border-glow {
+  border: 1px solid var(--border-color);
+  box-shadow: var(--glow-orange), inset 0 0 8px rgba(232, 106, 16, 0.03);
+}
+
+/* Scrollbar — near-invisible by default */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(232, 106, 16, 0.06);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 106, 16, 0.15);
+}
+* { scrollbar-width: thin; scrollbar-color: rgba(232,106,16,0.06) transparent; }
+
+
+/*# sourceMappingURL=index.css.map*/
